@@ -1,0 +1,6 @@
+flask
+face_recognition
+numpy
+pillow
+flask-swagger-ui
+pyyaml

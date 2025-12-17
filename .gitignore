@@ -1,0 +1,13 @@
+images/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+*.pyz
+
+.venv/
+
+.DS_Store
+
+.claude

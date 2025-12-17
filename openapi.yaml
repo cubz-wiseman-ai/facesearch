@@ -1,0 +1,137 @@
+openapi: 3.0.0
+info:
+  title: Face Search API
+  description: API for searching and matching faces in images
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+paths:
+  /:
+    get:
+      summary: Home page
+      description: Returns the face search web interface
+      responses:
+        '200':
+          description: HTML page with the face search interface
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /uploads/{filename}:
+    get:
+      summary: Serve uploaded file
+      description: Serves a file from the uploads directory
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the file to serve
+      responses:
+        '200':
+          description: The requested file
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: File not found
+
+  /images/{filename}:
+    get:
+      summary: Serve image file
+      description: Serves an image from the images directory
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the image to serve
+      responses:
+        '200':
+          description: The requested image
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Image not found
+
+  /search:
+    post:
+      summary: Search for face matches
+      description: Compare an uploaded face image to a database of faces and return matches
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                face:
+                  type: string
+                  format: binary
+                  description: The face image to search for
+              required:
+                - face
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  matches:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        filename:
+                          type: string
+                          description: Name of the matched image file
+                        path:
+                          type: string
+                          description: Path to access the matched image
+                        confidence:
+                          type: number
+                          format: float
+                          description: Confidence score (0-100) for the match
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error message
+
+components:
+  schemas:
+    Match:
+      type: object
+      properties:
+        filename:
+          type: string
+          description: Name of the matched image file
+        path:
+          type: string
+          description: Path to access the matched image
+        confidence:
+          type: number
+          format: float
+          description: Confidence score (0-100) for the match
+      required:
+        - filename
+        - path
+        - confidence
